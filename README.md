@@ -4,9 +4,10 @@ VR horror multiplayer for Meta Quest 3 / 3S with Gorilla Tag-style arm locomotio
 You are a monkey. Something else is in the mall.
 
 ## Status
-- Design: locked - see `Docs/GDD.md`
-- Code: foundation scaffolded (round flow, random monster, grab rules, gore/injury systems)
-- Next: open in Unity 6 LTS, wire scenes, blockout the mall
+- Unity 6000.7.0f1 project live, URP + OpenXR configured (see `Docs/Setup.md`)
+- Scenes: `Dev_Graybox` (locomotion test + gore dummy) and `Dev_Mall` (mall blockout)
+- Assets: monster sculpt, original monkey avatar, procedural mall blockout, placeholder gore SFX
+- Next: assemble player avatars on the XR rig, wire rounds/objectives into the mall scene
 
 ## Project layout
 ```
