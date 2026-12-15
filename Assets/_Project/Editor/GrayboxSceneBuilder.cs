@@ -111,7 +111,7 @@ namespace HollowMall.EditorTools
 
             var mall = (GameObject)PrefabUtility.InstantiatePrefab(model);
             mall.name = "Mall_Blockout";
-            GameObjectUtility.SetStaticEditorFlags(mall, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+            GameObjectUtility.SetStaticEditorFlags(mall, StaticEditorFlags.BatchingStatic);
 
             // The GLB has no colliders: add a MeshCollider + Surface to every mesh.
             int colliders = 0;
@@ -407,6 +407,11 @@ namespace HollowMall.EditorTools
             var hand = new GameObject(name);
             hand.transform.SetParent(rig.transform, false);
             hand.layer = playerLayer;
+
+            // Trigger collider so world triggers (fuses, buttons, exit door) can feel the hand.
+            var handTrigger = hand.AddComponent<SphereCollider>();
+            handTrigger.isTrigger = true;
+            handTrigger.radius = 0.06f;
 
             var grabber = hand.AddComponent<HandGrabber>();
             var velocity = hand.AddComponent<HandVelocityEstimator>();

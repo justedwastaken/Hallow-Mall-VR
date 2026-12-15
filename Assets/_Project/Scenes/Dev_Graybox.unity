@@ -2623,6 +2623,8 @@ GameObject:
   - component: {fileID: 1105341260}
   - component: {fileID: 1105341259}
   - component: {fileID: 1105341258}
+  - component: {fileID: 1105341264}
+  - component: {fileID: 1105341263}
   m_Layer: 8
   m_Name: XR Rig
   m_TagString: Untagged
@@ -2751,6 +2753,42 @@ Transform:
   - {fileID: 1114274121}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1105341263
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1105341257}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ce10eeb2c5d4b54895cca12ad54cbaa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HollowMall.Player.RoleController
+  round: {fileID: 1094858214}
+  session: {fileID: 1094858215}
+  monkeyBodyRoots: []
+  monsterBodyRoots: []
+  hands:
+  - {fileID: 844785119}
+  - {fileID: 316126154}
+  ripController: {fileID: 1105341264}
+--- !u!114 &1105341264
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1105341257}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 367bddd4c92b98d43981b970d54ae601, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HollowMall.Gore.RipController
+  leftHand: {fileID: 844785119}
+  rightHand: {fileID: 316126154}
+  ripSpeed: 2.5
+  damageRate: 1.2
 --- !u!1 &1114274120
 GameObject:
   m_ObjectHideFlags: 0

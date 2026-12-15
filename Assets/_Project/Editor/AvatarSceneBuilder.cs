@@ -20,6 +20,7 @@ namespace HollowMall.EditorTools
     public static class AvatarSceneBuilder
     {
         const string ScenePath = "Assets/_Project/Scenes/Dev_Graybox.unity";
+        const string MallScenePath = "Assets/_Project/Scenes/Dev_Mall.unity";
         const string MonkeyModelPath = "Assets/_Project/Art/Characters/Monkey/Source/monkey_parts.glb";
 
         // Tuning constants (local offsets of each part's center, and scale).
@@ -34,16 +35,21 @@ namespace HollowMall.EditorTools
         const float ForearmScale = 1.2f;
 
         [MenuItem("Hollow Mall/Assemble Monkey Avatar")]
-        public static void Assemble()
+        public static void Assemble() => AssembleIn(ScenePath);
+
+        [MenuItem("Hollow Mall/Assemble Monkey Avatar (Mall)")]
+        public static void AssembleMall() => AssembleIn(MallScenePath);
+
+        static void AssembleIn(string scenePath)
         {
             try
             {
-                var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+                var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
 
                 var rig = GameObject.Find("XR Rig");
                 if (rig == null)
                 {
-                    Debug.LogError("[Avatar] No XR Rig found in " + ScenePath);
+                    Debug.LogError("[Avatar] No XR Rig found in " + scenePath);
                     return;
                 }
 
@@ -110,11 +116,11 @@ namespace HollowMall.EditorTools
                 return;
             }
 
+            part.localScale = Vector3.one * scale;
             Vector3 worldCenter = GetBoundsCenter(part.gameObject);
 
             part.SetParent(target, worldPositionStays: true);
             part.name = newName;
-            part.localScale = Vector3.one * scale;
 
             // Put the part's geometric center on the desired local offset.
             Vector3 centerLocal = target.InverseTransformPoint(worldCenter);
@@ -146,8 +152,8 @@ namespace HollowMall.EditorTools
 
         static void WireRoleController(GameObject rig)
         {
-            var round = Object.FindFirstObjectByType<RoundManager>();
-            var session = Object.FindFirstObjectByType<NetworkSession>();
+            var round = Object.FindAnyObjectByType<RoundManager>();
+            var session = Object.FindAnyObjectByType<NetworkSession>();
             var leftGrabber = rig.transform.Find("LeftHand")?.GetComponent<HandGrabber>();
             var rightGrabber = rig.transform.Find("RightHand")?.GetComponent<HandGrabber>();
 

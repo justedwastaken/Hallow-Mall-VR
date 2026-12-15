@@ -83,11 +83,11 @@ namespace HollowMall.EditorTools
 
         static void SetupXR()
         {
-            if (!EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.k_SettingsKey, out XRGeneralSettingsPerBuildTarget buildTargetSettings) || buildTargetSettings == null)
+            if (!EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.settingsKey, out XRGeneralSettingsPerBuildTarget buildTargetSettings) || buildTargetSettings == null)
             {
                 buildTargetSettings = ScriptableObject.CreateInstance<XRGeneralSettingsPerBuildTarget>();
                 AssetDatabase.CreateAsset(buildTargetSettings, XRFolder + "/XRGeneralSettingsPerBuildTarget.asset");
-                EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey, buildTargetSettings, true);
+                EditorBuildSettings.AddConfigObject(XRGeneralSettings.settingsKey, buildTargetSettings, true);
             }
 
             SetupXRForBuildTarget(buildTargetSettings, BuildTargetGroup.Android);
