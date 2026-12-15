@@ -11,15 +11,29 @@ namespace HollowMall.EditorTools
     public static class AndroidBuildSetup
     {
         const string AndroidTools = @"C:\Users\ELITE\AndroidTools";
-        const string NdKVersion = "26.1.10909125";
+        const string NdKVersion = "27.2.12479018";
         const string ApkPath = "Builds/Quest/HollowMall.apk";
 
         [MenuItem("Hollow Mall/Configure Android Tools")]
         public static void Configure()
         {
-            EditorPrefs.SetString("JdkPath", AndroidTools + @"\jdk");
-            EditorPrefs.SetString("SdkPath", AndroidTools + @"\sdk");
-            EditorPrefs.SetString("NdkPath", AndroidTools + @"\sdk\ndk\" + NdKVersion);
+            string jdk = AndroidTools + @"\jdk";
+            string sdk = AndroidTools + @"\sdk";
+            string ndk = AndroidTools + @"\sdk\ndk\" + NdKVersion;
+
+            EditorPrefs.SetString("JdkPath", jdk);
+            EditorPrefs.SetString("SdkPath", sdk);
+            EditorPrefs.SetString("NdkPath", ndk);
+
+            // Legacy key names older Unity versions read.
+            EditorPrefs.SetString("AndroidSdkRoot", sdk);
+            EditorPrefs.SetString("AndroidNdkRoot", ndk);
+            EditorPrefs.SetString("AndroidJavaHome", jdk);
+
+            // Unity 6 stores external tool paths on AndroidExternalToolsSettings - set via reflection.
+            SetExternalTool("UnityEditor.Android.AndroidExternalToolsSettings", "sdkRootPath", sdk);
+            SetExternalTool("UnityEditor.Android.AndroidExternalToolsSettings", "ndkRootPath", ndk);
+            SetExternalTool("UnityEditor.Android.AndroidExternalToolsSettings", "jdkRootPath", jdk);
 
             var android = UnityEditor.Build.NamedBuildTarget.Android;
             PlayerSettings.SetApplicationIdentifier(android, "com.hollowmall.game");
@@ -64,6 +78,34 @@ namespace HollowMall.EditorTools
                 Debug.LogError("QUEST BUILD FAILED: " + e);
                 throw;
             }
+        }
+
+        static void SetExternalTool(string typeName, string propertyName, string value)
+        {
+            var type = Type.GetType(typeName + ", UnityEditor.Android.Extensions");
+            if (type == null)
+            {
+                Debug.LogWarning("[AndroidSetup] Type not found: " + typeName);
+                return;
+            }
+
+            var flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            var prop = type.GetProperty(propertyName, flags);
+            if (prop == null)
+            {
+                var names = Array.ConvertAll(type.GetProperties(flags), p => p.Name);
+                Debug.LogWarning($"[AndroidSetup] {typeName}.{propertyName} not found. Available: {string.Join(", ", names)}");
+                return;
+            }
+
+            if (!prop.CanWrite)
+            {
+                Debug.LogWarning($"[AndroidSetup] {typeName}.{propertyName} is read-only");
+                return;
+            }
+
+            prop.SetValue(null, value);
+            Debug.Log($"[AndroidSetup] Set {typeName}.{propertyName} = {value}");
         }
     }
 }
