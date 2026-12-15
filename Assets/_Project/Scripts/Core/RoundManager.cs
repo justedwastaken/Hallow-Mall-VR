@@ -59,7 +59,7 @@ namespace HollowMall.Core
 
             if (_selector == null)
             {
-                Seed = config != null && config.seed != 0 ? config.seed : Environment.TickCount;
+                Seed = config != null && config.seed != 0 ? config.seed : System.Environment.TickCount;
                 _selector = new MonsterSelector(Seed);
             }
 
