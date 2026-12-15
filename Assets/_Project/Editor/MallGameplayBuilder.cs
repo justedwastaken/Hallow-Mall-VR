@@ -169,6 +169,122 @@ namespace HollowMall.EditorTools
             }
         }
 
+        [MenuItem("Hollow Mall/Polish Mall Scene")]
+        public static void Polish()
+        {
+            try
+            {
+                var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+                var rig = GameObject.Find("XR Rig");
+                if (rig == null)
+                {
+                    Debug.LogError("[Mall] No XR Rig in scene");
+                    return;
+                }
+
+                var round = Object.FindAnyObjectByType<RoundManager>();
+                var session = Object.FindAnyObjectByType<NetworkSession>();
+
+                foreach (var oldName in new[] { "Gameplay_Lighting", "Gameplay_Spawns" })
+                {
+                    var old = GameObject.Find(oldName);
+                    if (old != null) Object.DestroyImmediate(old);
+                }
+
+                BuildFlashlight(rig.transform);
+                BuildAtriumLights();
+                BuildSpawns(round, session, rig.transform);
+                ApplyHorrorSettings();
+
+                EditorSceneManager.SaveScene(scene);
+                AssetDatabase.SaveAssets();
+                Debug.Log("MALL POLISH OK");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("MALL POLISH FAILED: " + e);
+                throw;
+            }
+        }
+
+        static void BuildFlashlight(Transform rig)
+        {
+            var head = rig.Find("Head");
+            if (head == null || head.Find("Flashlight") != null) return;
+
+            var go = new GameObject("Flashlight");
+            go.transform.SetParent(head, false);
+            go.transform.localPosition = new Vector3(0.1f, -0.1f, 0.1f);
+
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.range = 18f;
+            light.spotAngle = 55f;
+            light.intensity = 2.2f;
+            light.color = new Color(1f, 0.96f, 0.85f);
+            light.shadows = LightShadows.Soft;
+        }
+
+        static void BuildAtriumLights()
+        {
+            var root = new GameObject("Gameplay_Lighting");
+            // Atrium is open space: half extents 15 x 12 m, ceiling ~9 m.
+            for (int ix = -2; ix <= 2; ix++)
+                for (int iz = -1; iz <= 1; iz++)
+                {
+                    var go = new GameObject($"CeilingLight_{ix}_{iz}");
+                    go.transform.SetParent(root.transform);
+                    go.transform.position = new Vector3(ix * 6f, 8.2f, iz * 7f);
+
+                    var light = go.AddComponent<Light>();
+                    light.type = LightType.Point;
+                    light.range = 12f;
+                    light.intensity = 1.1f;
+                    light.color = new Color(1f, 0.88f, 0.55f); // sickly yellow
+                    light.shadows = LightShadows.None;
+
+                    var flicker = go.AddComponent<HollowMall.Environment.FlickerLight>();
+                    SetPrivate(flicker, "target", light);
+                    SetPrivate(flicker, "baseIntensity", 1.1f);
+                    SetPrivate(flicker, "flickerChance", 0.35f);
+                }
+        }
+
+        static void BuildSpawns(RoundManager round, NetworkSession session, Transform rig)
+        {
+            var root = new GameObject("Gameplay_Spawns");
+
+            var monsterSpawn = new GameObject("Spawn_Monster");
+            monsterSpawn.transform.SetParent(root.transform);
+            monsterSpawn.transform.position = new Vector3(0f, 0f, -10f);
+
+            Vector3[] spots = { new(-10f, 0f, 8f), new(10f, 0f, 8f), new(-10f, 0f, -6f), new(10f, 0f, -6f) };
+            var monkeySpawns = new Transform[spots.Length];
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var go = new GameObject("Spawn_Monkey_" + i);
+                go.transform.SetParent(root.transform);
+                go.transform.position = spots[i];
+                monkeySpawns[i] = go.transform;
+            }
+
+            var spawner = root.AddComponent<HollowMall.Spawning.PlayerSpawnManager>();
+            SetPrivate(spawner, "round", round);
+            SetPrivate(spawner, "monsterSpawn", monsterSpawn.transform);
+            SetPrivateObjectArray(spawner, "monkeySpawns", monkeySpawns);
+            SetPrivate(spawner, "localPlayerRoot", rig);
+        }
+
+        static void ApplyHorrorSettings()
+        {
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.055f, 0.05f, 0.045f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogDensity = 0.018f;
+            RenderSettings.fogColor = new Color(0.05f, 0.045f, 0.04f);
+        }
+
         static void EnsureHandColliders(Transform rig)
         {
             foreach (var handName in new[] { "LeftHand", "RightHand" })
@@ -218,6 +334,21 @@ namespace HollowMall.EditorTools
 
             AssetDatabase.CreateAsset(material, path);
             return material;
+        }
+
+        static void SetPrivateObjectArray(Object target, string fieldName, Object[] values)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(fieldName);
+            if (prop == null)
+            {
+                Debug.LogWarning($"[Mall] Array field '{fieldName}' not found on {target.GetType().Name}");
+                return;
+            }
+            prop.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void SetPrivate(Object target, string fieldName, object value)

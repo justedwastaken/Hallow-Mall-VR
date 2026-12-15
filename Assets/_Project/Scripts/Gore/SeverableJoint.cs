@@ -64,7 +64,12 @@ namespace HollowMall.Gore
             Vector3 anchorPosition = stumpAnchor != null ? stumpAnchor.position : transform.position;
             Quaternion anchorRotation = stumpAnchor != null ? stumpAnchor.rotation : transform.rotation;
 
-            if (stumpPrefab != null) Instantiate(stumpPrefab, anchorPosition, anchorRotation, transform);
+            if (stumpPrefab != null)
+            {
+                var stump = Instantiate(stumpPrefab, anchorPosition, anchorRotation, transform);
+                foreach (var stumpSource in stump.GetComponentsInChildren<BloodSource>())
+                    stumpSource.Bleeding = true;
+            }
             if (limbVisual != null) limbVisual.SetActive(false);
 
             if (severedLimbPrefab != null)

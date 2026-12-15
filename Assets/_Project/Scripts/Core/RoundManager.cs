@@ -43,7 +43,7 @@ namespace HollowMall.Core
 
         MonsterSelector _selector;
         Modes.GameModeBase _activeMode;
-        Coroutine _countdown;
+        float _countdownRemaining;
 
         public bool IsHost => session == null || session.IsHost;
         public IReadOnlyList<SessionPlayer> Players => session != null ? session.Players : Array.Empty<SessionPlayer>();
@@ -81,24 +81,27 @@ namespace HollowMall.Core
             _activeMode?.Configure(this, config);
             TimeRemaining = config != null ? config.roundSeconds : 600f;
 
-            if (_countdown != null) StopCoroutine(_countdown);
-            _countdown = StartCoroutine(CountdownRoutine());
-        }
-
-        System.Collections.IEnumerator CountdownRoutine()
-        {
+            _countdownRemaining = config != null ? config.countdownSeconds : 5f;
             SetPhase(RoundPhase.Countdown);
-            yield return new WaitForSeconds(config != null ? config.countdownSeconds : 5);
-            _countdown = null;
-            SetPhase(RoundPhase.Playing);
-            _activeMode?.OnRoundStart();
         }
 
-        void Update()
+        void Update() => Tick(Time.deltaTime);
+
+        /// <summary>Advances the round by dt. Called from Update; also used by the self-test.</summary>
+        public void Tick(float dt)
         {
+            if (Phase == RoundPhase.Countdown)
+            {
+                _countdownRemaining -= dt;
+                if (_countdownRemaining > 0f) return;
+                SetPhase(RoundPhase.Playing);
+                _activeMode?.OnRoundStart();
+                return;
+            }
+
             if (Phase != RoundPhase.Playing) return;
 
-            TimeRemaining -= Time.deltaTime;
+            TimeRemaining -= dt;
             Modes.RoundOutcome outcome = _activeMode != null ? _activeMode.EvaluateOutcome() : Modes.RoundOutcome.Ongoing;
 
             // Out of time with no other result: the monkeys survived.

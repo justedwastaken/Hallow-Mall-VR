@@ -406,9 +406,9 @@ MonoBehaviour:
   limb: 2
   victim: {fileID: 3557650235842303265}
   limbVisual: {fileID: 1528954952090193592}
-  stumpPrefab: {fileID: 0}
+  stumpPrefab: {fileID: 7250039342239302553, guid: 9a9456314c0bb7d458f902e09d376902, type: 3}
   stumpAnchor: {fileID: 4440903242863637277}
-  severedLimbPrefab: {fileID: 0}
+  severedLimbPrefab: {fileID: 140460923966883878, guid: cf4141d679dc0ff44a61ddc9327012de, type: 3}
   severThreshold: 1.5
   decayRate: 0.6
   stumpBlood: {fileID: 884068957804461824}
@@ -558,9 +558,9 @@ MonoBehaviour:
   limb: 4
   victim: {fileID: 3557650235842303265}
   limbVisual: {fileID: 4485146986018326930}
-  stumpPrefab: {fileID: 0}
+  stumpPrefab: {fileID: 7250039342239302553, guid: 9a9456314c0bb7d458f902e09d376902, type: 3}
   stumpAnchor: {fileID: 1278332863420773229}
-  severedLimbPrefab: {fileID: 0}
+  severedLimbPrefab: {fileID: 140460923966883878, guid: cf4141d679dc0ff44a61ddc9327012de, type: 3}
   severThreshold: 1.5
   decayRate: 0.6
   stumpBlood: {fileID: 884068957804461824}
@@ -710,9 +710,9 @@ MonoBehaviour:
   limb: 3
   victim: {fileID: 3557650235842303265}
   limbVisual: {fileID: 6470413662132886755}
-  stumpPrefab: {fileID: 0}
+  stumpPrefab: {fileID: 7250039342239302553, guid: 9a9456314c0bb7d458f902e09d376902, type: 3}
   stumpAnchor: {fileID: 1877445862934306137}
-  severedLimbPrefab: {fileID: 0}
+  severedLimbPrefab: {fileID: 140460923966883878, guid: cf4141d679dc0ff44a61ddc9327012de, type: 3}
   severThreshold: 1.5
   decayRate: 0.6
   stumpBlood: {fileID: 884068957804461824}
@@ -992,9 +992,9 @@ MonoBehaviour:
   limb: 0
   victim: {fileID: 3557650235842303265}
   limbVisual: {fileID: 8107026456369744960}
-  stumpPrefab: {fileID: 0}
+  stumpPrefab: {fileID: 7250039342239302553, guid: 9a9456314c0bb7d458f902e09d376902, type: 3}
   stumpAnchor: {fileID: 3610911935225932407}
-  severedLimbPrefab: {fileID: 0}
+  severedLimbPrefab: {fileID: 140460923966883878, guid: cf4141d679dc0ff44a61ddc9327012de, type: 3}
   severThreshold: 1.5
   decayRate: 0.6
   stumpBlood: {fileID: 884068957804461824}
@@ -1144,9 +1144,9 @@ MonoBehaviour:
   limb: 5
   victim: {fileID: 3557650235842303265}
   limbVisual: {fileID: 8506705915743800258}
-  stumpPrefab: {fileID: 0}
+  stumpPrefab: {fileID: 7250039342239302553, guid: 9a9456314c0bb7d458f902e09d376902, type: 3}
   stumpAnchor: {fileID: 8260398840602661741}
-  severedLimbPrefab: {fileID: 0}
+  severedLimbPrefab: {fileID: 140460923966883878, guid: cf4141d679dc0ff44a61ddc9327012de, type: 3}
   severThreshold: 1.5
   decayRate: 0.6
   stumpBlood: {fileID: 884068957804461824}
