@@ -17,6 +17,7 @@ namespace HollowMall.Interaction
         static readonly Collider[] Hits = new Collider[32];
 
         Grabbable _held;
+        bool _parented;
 
         public bool HasTarget => _held != null;
         public Grabbable Target => _held;

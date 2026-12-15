@@ -1,4 +1,4 @@
-"""Build an original cute stylized chimp VR avatar for Hollow Mall.
+r"""Build an original cute stylized chimp VR avatar for Hollow Mall.
 
 Run from this folder (PowerShell):
     & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P build_monkey.py
@@ -105,6 +105,15 @@ def tube(name, points, radius, mat, radii=None, resolution=2):
 
 
 def join_parts(parts, name):
+    if len(parts) == 1:
+        obj = parts[0]
+        obj.name = name
+        obj.data.name = name
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.shade_smooth()
+        return obj
     bpy.ops.object.select_all(action="DESELECT")
     for part in parts:
         part.select_set(True)

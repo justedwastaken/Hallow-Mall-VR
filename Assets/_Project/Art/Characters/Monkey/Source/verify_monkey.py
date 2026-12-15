@@ -1,4 +1,4 @@
-"""Verify monkey_parts.glb by re-importing it and printing per-part stats.
+r"""Verify monkey_parts.glb by re-importing it and printing per-part stats.
 
 Also renders Workbench preview images (front + three-quarter) next to the GLB.
 

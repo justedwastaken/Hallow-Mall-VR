@@ -31,6 +31,8 @@ namespace HollowMall.EditorTools
         const string PrefabsFolder = "Assets/_Project/Prefabs/VFX";
         const string SettingsFolder = "Assets/_Project/Settings";
         const string ScenePath = ScenesFolder + "/Dev_Graybox.unity";
+        const string MallScenePath = ScenesFolder + "/Dev_Mall.unity";
+        const string MallModelPath = "Assets/_Project/Art/Environment/Mall/Source/mall_blockout.glb";
 
         [MenuItem("Hollow Mall/Build Graybox Scene")]
         public static void Build()
@@ -59,6 +61,82 @@ namespace HollowMall.EditorTools
             {
                 Debug.LogError("GRAYBOX FAILED: " + e);
                 throw;
+            }
+        }
+
+        [MenuItem("Hollow Mall/Build Mall Scene")]
+        public static void BuildMall()
+        {
+            try
+            {
+                EnsureFolders();
+                int playerLayer = EnsureLayer("Player");
+                CreateMaterials();
+
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+                BuildLighting();
+                BuildMallEnvironment();
+                BuildXRRig(playerLayer);
+                BuildSystems();
+
+                PlayerSettings.colorSpace = ColorSpace.Linear;
+
+                EditorSceneManager.SaveScene(scene, MallScenePath);
+                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(MallScenePath, true) };
+                AssetDatabase.SaveAssets();
+                Debug.Log("MALLSCENE OK: " + MallScenePath);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("MALLSCENE FAILED: " + e);
+                throw;
+            }
+        }
+
+        static void BuildMallEnvironment()
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(MallModelPath);
+            if (model == null)
+            {
+                // Stale meta from before glTFast was installed: force the ScriptedImporter to claim it.
+                AssetDatabase.ImportAsset(MallModelPath, ImportAssetOptions.ForceUpdate);
+                model = AssetDatabase.LoadAssetAtPath<GameObject>(MallModelPath);
+            }
+            if (model == null)
+            {
+                Debug.LogError($"[Graybox] Mall model not importable: {MallModelPath} (is glTFast installed?)");
+                return;
+            }
+
+            var mall = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            mall.name = "Mall_Blockout";
+            GameObjectUtility.SetStaticEditorFlags(mall, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+
+            // The GLB has no colliders: add a MeshCollider + Surface to every mesh.
+            int colliders = 0;
+            foreach (var filter in mall.GetComponentsInChildren<MeshFilter>())
+            {
+                var go = filter.gameObject;
+                if (go.GetComponent<Collider>() == null)
+                {
+                    var meshCollider = go.AddComponent<MeshCollider>();
+                    meshCollider.sharedMesh = filter.sharedMesh;
+                    colliders++;
+                }
+                if (go.GetComponent<Surface>() == null)
+                {
+                    var surface = go.AddComponent<Surface>();
+                    surface.slipPercentage = 0.03f;
+                }
+            }
+
+            var renderers = mall.GetComponentsInChildren<Renderer>();
+            if (renderers.Length > 0)
+            {
+                Bounds bounds = renderers[0].bounds;
+                foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+                Debug.Log($"[Graybox] Mall bounds center={bounds.center} size={bounds.size} renderers={renderers.Length} colliders+={colliders}");
             }
         }
 
@@ -383,6 +461,10 @@ namespace HollowMall.EditorTools
 
             var spawn = new GameObject("SpawnPoint");
             spawn.transform.position = new Vector3(0f, 0f, -4f);
+
+            var dummy = CreateGoreTestDummy();
+            SetPrivate(debug, "goreRagdollPrefab", dummy);
+            SetPrivate(debug, "ragdollSpawnPoint", spawn.transform);
         }
 
         static GameObject CreateBloodDecalPrefab()
@@ -454,6 +536,118 @@ namespace HollowMall.EditorTools
                 if (clip != null) clips.Add(clip);
             }
             return clips;
+        }
+
+        // ------------------------------------------------------------------
+        // Gore test dummy (debug panel: "Spawn Gore Ragdoll")
+        // ------------------------------------------------------------------
+
+        static GameObject CreateGoreTestDummy()
+        {
+            const string path = PrefabsFolder + "/GoreTestDummy.prefab";
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null) return existing;
+
+            var flesh = MakeMaterial("Dummy_Flesh", new Color(0.55f, 0.25f, 0.2f), 0.45f);
+
+            var root = new GameObject("GoreTestDummy");
+            root.AddComponent<GoreProp>();
+
+            var rb = root.AddComponent<Rigidbody>();
+            rb.mass = 60f;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+
+            var body = root.AddComponent<CapsuleCollider>();
+            body.center = new Vector3(0f, 0.9f, 0f);
+            body.height = 1.2f;
+            body.radius = 0.25f;
+
+            var injury = root.AddComponent<HollowMall.Player.InjuryController>();
+
+            var heartbeat = root.AddComponent<HollowMall.Player.HeartbeatController>();
+            var source = root.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 1f;
+            SetPrivate(heartbeat, "source", source);
+            WireHeartbeatClips(heartbeat);
+            SetPrivate(injury, "heartbeat", heartbeat);
+
+            var blood = root.AddComponent<BloodSource>();
+            SetPrivate(blood, "body", rb);
+
+            var torso = MakePart("Torso", root.transform, PrimitiveType.Capsule,
+                new Vector3(0f, 0.9f, 0f), new Vector3(0.45f, 0.45f, 0.45f),
+                flesh, GrabbableKind.MonkeyBody, null);
+            SetPrivate(blood, "dripPoint", torso.transform);
+
+            MakePart("Head", root.transform, PrimitiveType.Sphere,
+                new Vector3(0f, 1.45f, 0f), Vector3.one * 0.3f,
+                flesh, GrabbableKind.MonkeyLimb, injury, LimbId.Head, blood);
+
+            MakePart("Arm_L", root.transform, PrimitiveType.Capsule,
+                new Vector3(-0.35f, 1.05f, 0f), new Vector3(0.15f, 0.45f, 0.15f),
+                flesh, GrabbableKind.MonkeyLimb, injury, LimbId.LeftArm, blood, Quaternion.Euler(0f, 0f, 60f));
+            MakePart("Arm_R", root.transform, PrimitiveType.Capsule,
+                new Vector3(0.35f, 1.05f, 0f), new Vector3(0.15f, 0.45f, 0.15f),
+                flesh, GrabbableKind.MonkeyLimb, injury, LimbId.RightArm, blood, Quaternion.Euler(0f, 0f, -60f));
+
+            MakePart("Leg_L", root.transform, PrimitiveType.Capsule,
+                new Vector3(-0.18f, 0.4f, 0f), new Vector3(0.18f, 0.4f, 0.18f),
+                flesh, GrabbableKind.MonkeyLimb, injury, LimbId.LeftLeg, blood);
+            MakePart("Leg_R", root.transform, PrimitiveType.Capsule,
+                new Vector3(0.18f, 0.4f, 0f), new Vector3(0.18f, 0.4f, 0.18f),
+                flesh, GrabbableKind.MonkeyLimb, injury, LimbId.RightLeg, blood);
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        static GameObject MakePart(string name, Transform parent, PrimitiveType type, Vector3 localPos, Vector3 localScale,
+            Material material, GrabbableKind kind, HollowMall.Player.InjuryController victim,
+            LimbId limb = LimbId.Head, BloodSource stumpBlood = null, Quaternion? rotation = null)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localScale = localScale;
+            if (rotation.HasValue) go.transform.localRotation = rotation.Value;
+            go.GetComponent<MeshRenderer>().sharedMaterial = material;
+
+            // Swap the primitive collider for a trigger used by hand detection.
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            var trigger = go.AddComponent<SphereCollider>();
+            trigger.isTrigger = true;
+            trigger.radius = 0.5f;
+
+            var grabbable = go.AddComponent<Grabbable>();
+            SetPrivate(grabbable, "kind", kind);
+
+            if (victim != null)
+            {
+                var joint = go.AddComponent<SeverableJoint>();
+                SetPrivate(joint, "limb", limb);
+                SetPrivate(joint, "victim", victim);
+                SetPrivate(joint, "limbVisual", go);
+                SetPrivate(joint, "stumpAnchor", go.transform);
+                SetPrivate(joint, "severThreshold", 1.5f);
+                if (stumpBlood != null) SetPrivate(joint, "stumpBlood", stumpBlood);
+                SetPrivate(grabbable, "joint", joint);
+            }
+
+            return go;
+        }
+
+        static void WireHeartbeatClips(HollowMall.Player.HeartbeatController heartbeat)
+        {
+            var so = new SerializedObject(heartbeat);
+            var beats = so.FindProperty("beats");
+            var clips = LoadClips("Assets/_Project/Audio/SFX/Placeholders/Heartbeat", new[] { "heartbeat" });
+            beats.arraySize = clips.Count;
+            for (int i = 0; i < clips.Count; i++)
+                beats.GetArrayElementAtIndex(i).objectReferenceValue = clips[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

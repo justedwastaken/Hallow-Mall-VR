@@ -41,6 +41,9 @@ namespace HollowMall.Interaction
 
         public void OnGrabbed(HandGrabber hand)
         {
+            // Player body parts are held through the grab anchor, never re-parented or frozen -
+            // that would break Gorilla-style locomotion. Only props go kinematic.
+            if (kind != GrabbableKind.WorldProp && kind != GrabbableKind.Ragdoll) return;
             if (_body == null) return;
             _wasKinematic = _body.isKinematic;
             _body.isKinematic = true;
@@ -48,6 +51,7 @@ namespace HollowMall.Interaction
 
         public void OnReleased(HandGrabber hand)
         {
+            if (kind != GrabbableKind.WorldProp && kind != GrabbableKind.Ragdoll) return;
             if (_body != null) _body.isKinematic = _wasKinematic;
         }
 
