@@ -21,6 +21,9 @@ namespace HollowMall.Interaction
         public bool HasTarget => _held != null;
         public Grabbable Target => _held;
         public GrabberKind OwnerKind => ownerKind;
+
+        /// <summary>Switches the grabbing rules (monkey hand vs monster hand) at runtime.</summary>
+        public void SetOwnerKind(GrabberKind kind) => ownerKind = kind;
         public Vector3 HandVelocity => velocityEstimator != null ? velocityEstimator.LinearVelocity : Vector3.zero;
 
         Transform Attach => attachPoint != null ? attachPoint : transform;

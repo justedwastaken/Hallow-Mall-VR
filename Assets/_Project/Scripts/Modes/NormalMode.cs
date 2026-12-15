@@ -26,12 +26,10 @@ namespace HollowMall.Modes
 
         public override void OnRoundStart() => _fuses = 0;
 
-        /// <summary>Called by fuse pickups placed around the mall.</summary>
-        public void CollectFuse()
-        {
-            _fuses++;
-            if (_fuses >= FusesRequired) _round?.EndRound(RoundOutcome.MonkeysWin);
-        }
+        /// <summary>Called by fuse pickups placed around the mall. The exit unlocks once all fuses are in.</summary>
+        public void CollectFuse() => _fuses++;
+
+        public bool ExitUnlocked => _fuses >= FusesRequired;
 
         public override RoundOutcome EvaluateOutcome()
         {

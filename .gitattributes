@@ -1,0 +1,19 @@
+# Normalize text, protect binaries
+* text=auto
+
+*.cs text diff=csharp
+*.md text
+*.json text
+*.unity text
+*.prefab text
+*.asset text
+
+*.glb binary
+*.gltf binary
+*.fbx binary
+*.blend binary
+*.png binary
+*.jpg binary
+*.wav binary
+*.mp3 binary
+*.apk binary
