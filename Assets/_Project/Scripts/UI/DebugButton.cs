@@ -10,7 +10,8 @@ namespace HollowMall.UI
         ClearBloodAndBodies,
         ForceMonster,
         ForceMonkey,
-        SpawnGoreRagdoll
+        SpawnGoreRagdoll,
+        ToggleMode
     }
 
     /// <summary>
@@ -60,6 +61,9 @@ namespace HollowMall.UI
                     break;
                 case DebugButtonAction.SpawnGoreRagdoll:
                     if (panel != null) panel.SpawnGoreRagdoll();
+                    break;
+                case DebugButtonAction.ToggleMode:
+                    if (panel != null) panel.ToggleMode();
                     break;
             }
         }

@@ -131,7 +131,7 @@ namespace HollowMall.EditorTools
             var root = new GameObject("Gameplay_DebugPanel");
             root.transform.position = new Vector3(0f, 0f, -1.8f);
 
-            Box(root.transform, "Board", new Vector3(0f, 1.2f, 0f), new Vector3(2.9f, 1.6f, 0.12f), boardMaterial);
+            Box(root.transform, "Board", new Vector3(0f, 1.2f, 0f), new Vector3(3.6f, 1.6f, 0.12f), boardMaterial);
 
             var actions = new[]
             {
@@ -139,7 +139,8 @@ namespace HollowMall.EditorTools
                 DebugButtonAction.ClearBloodAndBodies,
                 DebugButtonAction.ForceMonster,
                 DebugButtonAction.ForceMonkey,
-                DebugButtonAction.SpawnGoreRagdoll
+                DebugButtonAction.SpawnGoreRagdoll,
+                DebugButtonAction.ToggleMode
             };
             var colors = new[]
             {
@@ -147,7 +148,8 @@ namespace HollowMall.EditorTools
                 new Color(0.9f, 0.9f, 0.9f),   // clear blood/bodies
                 new Color(0.9f, 0.15f, 0.1f),  // force monster
                 new Color(0.2f, 0.4f, 0.95f),  // force monkey
-                new Color(0.95f, 0.8f, 0.15f)  // spawn ragdoll
+                new Color(0.95f, 0.8f, 0.15f), // spawn ragdoll
+                new Color(0.65f, 0.2f, 0.9f)   // toggle mode
             };
 
             for (int i = 0; i < actions.Length; i++)
@@ -157,7 +159,7 @@ namespace HollowMall.EditorTools
                 var button = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 button.name = "Button_" + actions[i];
                 button.transform.SetParent(root.transform, false);
-                button.transform.localPosition = new Vector3(-1.12f + i * 0.56f, 1.3f, -0.12f);
+                button.transform.localPosition = new Vector3(-1.4f + i * 0.56f, 1.3f, -0.12f);
                 button.transform.localScale = new Vector3(0.4f, 0.4f, 0.16f);
                 button.GetComponent<MeshRenderer>().sharedMaterial = buttonMaterial;
                 button.GetComponent<BoxCollider>().isTrigger = true;

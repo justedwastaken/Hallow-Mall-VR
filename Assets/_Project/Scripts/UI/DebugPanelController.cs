@@ -47,5 +47,11 @@ namespace HollowMall.UI
             Quaternion rotation = ragdollSpawnPoint != null ? ragdollSpawnPoint.rotation : Quaternion.identity;
             Instantiate(goreRagdollPrefab, position, rotation);
         }
+
+        public void ToggleMode()
+        {
+            if (!IsHost || round == null) return;
+            round.SetMode(round.ModeType == GameModeType.Normal ? GameModeType.BeTheMonster : GameModeType.Normal);
+        }
     }
 }

@@ -43,3 +43,6 @@ crashlytics-build.properties
 .vs/
 .idea/
 .vscode/
+
+# IL2CPP intermediate build files
+.utmp/
