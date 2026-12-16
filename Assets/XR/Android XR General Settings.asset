@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d236b7d11115f2143951f1e14045df39, type: 3}
   m_Name: Android XR General Settings
   m_EditorClassIdentifier: Unity.XR.Management::UnityEngine.XR.Management.XRGeneralSettings
-  m_Manager: {fileID: 0}
+  m_Manager: {fileID: 11400000, guid: fec2e0cf8252de6419530db4bba03e49, type: 2}
   m_InitManagerOnStart: 1

@@ -21,9 +21,45 @@ namespace HollowMall.EditorTools
             Enable(BuildTargetGroup.Android, MetaQuestSupport, OculusTouch, QuestTouchPlus);
             // Standalone (editor via Link) only needs the controller profile.
             Enable(BuildTargetGroup.Standalone, OculusTouch, QuestTouchPlus);
+            WireXRManager();
 
             AssetDatabase.SaveAssets();
             Debug.Log("OPENXR FEATURES OK");
+        }
+
+        /// <summary>
+        /// The XRGeneralSettings assets were created from script with an empty m_Manager,
+        /// so the build falls back to an empty loader-less manager and XR never ships in
+        /// the player (no OpenXR session on device). Wire in the managers that actually
+        /// hold the OpenXR loader and mark the assets dirty so the change persists.
+        /// </summary>
+        static void WireXRManager()
+        {
+            Wire("Assets/XR/Android XR General Settings.asset", "Assets/XR/Android XR Manager Settings.asset");
+            Wire("Assets/XR/Standalone XR General Settings.asset", "Assets/XR/Standalone XR Manager Settings.asset");
+        }
+
+        static void Wire(string generalPath, string managerPath)
+        {
+            var general = AssetDatabase.LoadAssetAtPath<UnityEngine.XR.Management.XRGeneralSettings>(generalPath);
+            var manager = AssetDatabase.LoadAssetAtPath<UnityEngine.XR.Management.XRManagerSettings>(managerPath);
+            if (general == null || manager == null)
+            {
+                Debug.LogWarning($"[OpenXR] Wire failed: general={general} manager={manager}");
+                return;
+            }
+
+            var so = new SerializedObject(general);
+            var prop = so.FindProperty("m_Manager");
+            if (prop == null)
+            {
+                Debug.LogWarning("[OpenXR] m_Manager property not found");
+                return;
+            }
+            prop.objectReferenceValue = manager;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(general);
+            Debug.Log($"[OpenXR] Wired {manager.name} into {general.name}");
         }
 
         static void Enable(BuildTargetGroup group, params string[] featureIds)
