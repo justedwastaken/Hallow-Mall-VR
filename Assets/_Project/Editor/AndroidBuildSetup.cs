@@ -43,11 +43,25 @@ namespace HollowMall.EditorTools
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
             PlayerSettings.colorSpace = ColorSpace.Linear;
 
+            // GLES3 only: the conservative choice for Quest startup stability (URP supports it).
+#pragma warning disable CS0618 // BuildTarget overload is the only one available here
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });
+#pragma warning restore CS0618
+
+            // Swappy frame pacing must be off in VR: the XR runtime paces frames.
+            PlayerSettings.Android.optimizedFramePacing = false;
+
             Debug.Log("ANDROID TOOLS CONFIGURED");
         }
 
         [MenuItem("Hollow Mall/Build Quest APK")]
-        public static void BuildQuest()
+        public static void BuildQuest() => BuildInternal("Assets/_Project/Scenes/Dev_Mall.unity", ApkPath);
+
+        /// <summary>Diagnostic build with the minimal gray-box scene.</summary>
+        [MenuItem("Hollow Mall/Build Quest APK (Graybox)")]
+        public static void BuildQuestGraybox() => BuildInternal("Assets/_Project/Scenes/Dev_Graybox.unity", "Builds/Quest/HollowMallGraybox.apk");
+
+        static void BuildInternal(string scene, string outputPath)
         {
             try
             {
@@ -58,8 +72,8 @@ namespace HollowMall.EditorTools
 
                 var options = new BuildPlayerOptions
                 {
-                    scenes = new[] { "Assets/_Project/Scenes/Dev_Mall.unity" },
-                    locationPathName = ApkPath,
+                    scenes = new[] { scene },
+                    locationPathName = outputPath,
                     target = BuildTarget.Android,
                     options = BuildOptions.Development
                 };
@@ -71,7 +85,7 @@ namespace HollowMall.EditorTools
                 if (summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
                     throw new Exception("Build failed: " + summary.result);
 
-                Debug.Log("QUEST BUILD OK: " + ApkPath);
+                Debug.Log("QUEST BUILD OK: " + outputPath);
             }
             catch (Exception e)
             {
