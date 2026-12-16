@@ -21,7 +21,8 @@
     <!-- Device allow-list shown on the Quest store / unknown sources. -->
     <meta-data android:name="com.oculus.supportedDevices" android:value="quest|quest2|questpro|quest3|quest3s" />
 
-    <activity android:name="com.unity3d.player.UnityPlayerGameActivity">
+    <activity android:name="com.unity3d.player.UnityPlayerGameActivity"
+              android:theme="@style/BaseUnityGameActivityTheme">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
