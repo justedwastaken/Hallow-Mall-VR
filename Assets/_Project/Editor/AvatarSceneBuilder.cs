@@ -40,6 +40,74 @@ namespace HollowMall.EditorTools
         [MenuItem("Hollow Mall/Assemble Monkey Avatar (Mall)")]
         public static void AssembleMall() => AssembleIn(MallScenePath);
 
+        /// <summary>
+        /// Attaches only the hand/forearm visuals to the XR rig hands in the mall scene.
+        /// The full assemble also swaps body roots, which would clobber the monster wiring.
+        /// Run: -executeMethod HollowMall.EditorTools.AvatarSceneBuilder.AssembleHandsMall
+        /// </summary>
+        [MenuItem("Hollow Mall/Assemble Monkey Hands Only (Mall)")]
+        public static void AssembleHandsMall() => AssembleHandsIn(MallScenePath);
+
+        static void AssembleHandsIn(string scenePath)
+        {
+            try
+            {
+                var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+
+                var rig = GameObject.Find("XR Rig");
+                if (rig == null)
+                {
+                    Debug.LogError("[Avatar] No XR Rig found in " + scenePath);
+                    return;
+                }
+
+                var leftHand = rig.transform.Find("LeftHand");
+                var rightHand = rig.transform.Find("RightHand");
+                if (leftHand == null || rightHand == null)
+                {
+                    Debug.LogError("[Avatar] XR Rig is missing LeftHand/RightHand");
+                    return;
+                }
+
+                foreach (var existing in rig.GetComponentsInChildren<Transform>(true))
+                    if (existing.name is "Avatar_LeftHand" or "Avatar_RightHand" or "Avatar_LeftForearm" or "Avatar_RightForearm")
+                        Object.DestroyImmediate(existing.gameObject);
+
+                var model = LoadModel(MonkeyModelPath);
+                if (model == null)
+                {
+                    Debug.LogError("[Avatar] Monkey model not importable: " + MonkeyModelPath);
+                    return;
+                }
+
+                // Plain instantiate, not InstantiatePrefab: parts cannot be reparented
+                // onto the rig while they live inside a prefab instance.
+                var source = Object.Instantiate(model);
+                source.name = "Avatar_Monkey_Source";
+
+                int attached = 0;
+                if (Attach(source, "LeftHand", leftHand, "Avatar_LeftHand", HandOffset, HandScale)) attached++;
+                if (Attach(source, "RightHand", rightHand, "Avatar_RightHand", HandOffset, HandScale)) attached++;
+                if (Attach(source, "LeftForearm", leftHand, "Avatar_LeftForearm", ForearmOffset, ForearmScale)) attached++;
+                if (Attach(source, "RightForearm", rightHand, "Avatar_RightForearm", ForearmOffset, ForearmScale)) attached++;
+
+                Object.DestroyImmediate(source);
+
+                EditorSceneManager.SaveScene(scene);
+                AssetDatabase.SaveAssets();
+
+                if (attached == 0)
+                    Debug.LogError("HANDS FAILED: no hand parts attached");
+                else
+                    Debug.Log($"HANDS OK ({attached}/4 attached)");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("HANDS FAILED: " + e);
+                throw;
+            }
+        }
+
         static void AssembleIn(string scenePath)
         {
             try
@@ -73,7 +141,9 @@ namespace HollowMall.EditorTools
                     return;
                 }
 
-                var source = (GameObject)PrefabUtility.InstantiatePrefab(model);
+                // Plain instantiate, not InstantiatePrefab: parts cannot be reparented
+                // onto the rig while they live inside a prefab instance.
+                var source = Object.Instantiate(model);
                 source.name = "Avatar_Monkey_Source";
 
                 Attach(source, "Head", head, "Avatar_Head", HeadOffset, HeadScale);
@@ -107,13 +177,13 @@ namespace HollowMall.EditorTools
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
-        static void Attach(GameObject sourceRoot, string partName, Transform target, string newName, Vector3 desiredCenterLocal, float scale)
+        static bool Attach(GameObject sourceRoot, string partName, Transform target, string newName, Vector3 desiredCenterLocal, float scale)
         {
             var part = FindDeep(sourceRoot.transform, partName);
             if (part == null)
             {
                 Debug.LogWarning("[Avatar] Part not found: " + partName);
-                return;
+                return false;
             }
 
             part.localScale = Vector3.one * scale;
@@ -128,6 +198,7 @@ namespace HollowMall.EditorTools
 
             foreach (var collider in part.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(collider);
             foreach (var body in part.GetComponentsInChildren<Rigidbody>(true)) Object.DestroyImmediate(body);
+            return true;
         }
 
         static Vector3 GetBoundsCenter(GameObject go)

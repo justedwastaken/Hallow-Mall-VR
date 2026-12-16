@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR;
 
@@ -15,6 +16,9 @@ namespace HollowMall.Input
         [SerializeField] Transform rightHand;
         [SerializeField] Vector3 headOffset = Vector3.zero;
 
+        [Tooltip("Eye height added when the runtime cannot provide a Floor tracking origin (e.g. Device origin).")]
+        [SerializeField] float fallbackEyeHeight = 1.6f;
+
         InputDevice _headDevice;
         InputDevice _leftDevice;
         InputDevice _rightDevice;
@@ -24,6 +28,40 @@ namespace HollowMall.Input
         public bool LeftTriggerPressed { get; private set; }
         public bool RightTriggerPressed { get; private set; }
         public Vector2 RightThumbstick { get; private set; }
+
+        void Start() => ApplyTrackingOrigin();
+
+        /// <summary>
+        /// The head pose is written in world space from the tracked eye pose, so the
+        /// tracking origin must be floor-relative or the player spawns at floor level.
+        /// Quest supports Floor; if the runtime refuses, fall back to an eye-height offset.
+        /// </summary>
+        void ApplyTrackingOrigin()
+        {
+            var subsystems = new List<XRInputSubsystem>();
+            SubsystemManager.GetSubsystems(subsystems);
+
+            bool floor = false;
+            foreach (var subsystem in subsystems)
+            {
+                if (subsystem.TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor) ||
+                    subsystem.GetTrackingOriginMode() == TrackingOriginModeFlags.Floor)
+                {
+                    floor = true;
+                    subsystem.TryRecenter();
+                }
+            }
+
+            if (!floor)
+            {
+                if (headOffset.y == 0f) headOffset.y = fallbackEyeHeight;
+                Debug.LogWarning($"[SimpleXRDriver] Floor tracking origin unavailable - using {fallbackEyeHeight} m eye-height offset.");
+            }
+            else
+            {
+                Debug.Log("[SimpleXRDriver] Tracking origin: Floor.");
+            }
+        }
 
         void Update()
         {
