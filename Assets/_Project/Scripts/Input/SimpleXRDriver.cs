@@ -29,6 +29,9 @@ namespace HollowMall.Input
         public bool RightTriggerPressed { get; private set; }
         public Vector2 RightThumbstick { get; private set; }
 
+        public Transform LeftHand => leftHand;
+        public Transform RightHand => rightHand;
+
         void Start() => ApplyTrackingOrigin();
 
         /// <summary>
